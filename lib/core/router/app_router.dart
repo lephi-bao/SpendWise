@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../theme/theme_provider.dart';
 import '../../features/transactions/presentation/transactions_page.dart';
 import '../../features/budgets/presentation/budgets_page.dart';
 import '../../features/overview/presentation/overview_page.dart';
+import '../../features/statistics/presentation/statistics_page.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -52,12 +52,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.statistics,
-                builder: (context, state) => const _TabPlaceholderPage(
-                  title: 'Thống kê',
-                  subtitle:
-                      'Biểu đồ tròn theo danh mục và cột thu chi theo tháng',
-                  icon: Icons.pie_chart_outline,
-                ),
+                builder: (context, state) => const StatisticsPage(),
               ),
             ],
           ),
@@ -106,68 +101,6 @@ class _MainShellScaffold extends StatelessWidget {
             label: 'Thống kê',
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Màn hình tạm để kiểm tra khung điều hướng và Light/Dark Mode.
-/// Sẽ thay dần bằng các page thật trong `lib/features/<ten>/presentation/`.
-class _TabPlaceholderPage extends ConsumerWidget {
-  const _TabPlaceholderPage({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          IconButton(
-            tooltip: isDark
-                ? 'Chuyển sang giao diện sáng'
-                : 'Chuyển sang giao diện tối',
-            icon: Icon(
-              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-            ),
-            onPressed: () {
-              ref.read(themeModeProvider.notifier).toggle(isDark);
-            },
-          ),
-        ],
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 56,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
