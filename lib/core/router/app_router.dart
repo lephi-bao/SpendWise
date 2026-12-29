@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/theme_provider.dart';
+import '../../features/transactions/presentation/transactions_page.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -37,11 +38,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.transactions,
-                builder: (context, state) => const _TabPlaceholderPage(
-                  title: 'Giao dịch',
-                  subtitle: 'Danh sách thu chi và thêm/sửa/xóa mềm giao dịch',
-                  icon: Icons.receipt_long_outlined,
-                ),
+                builder: (context, state) => const TransactionsPage(),
               ),
             ],
           ),
