@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/theme_provider.dart';
 import '../../features/transactions/presentation/transactions_page.dart';
+import '../../features/budgets/presentation/budgets_page.dart';
+import '../../features/overview/presentation/overview_page.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -26,11 +28,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.overview,
-                builder: (context, state) => const _TabPlaceholderPage(
-                  title: 'Tổng quan',
-                  subtitle: 'Số dư, thu chi tháng này và giao dịch gần đây',
-                  icon: Icons.dashboard_outlined,
-                ),
+                builder: (context, state) => const OverviewPage(),
               ),
             ],
           ),
@@ -46,11 +44,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.budgets,
-                builder: (context, state) => const _TabPlaceholderPage(
-                  title: 'Ngân sách',
-                  subtitle: 'Hạn mức tổng tháng và theo từng danh mục',
-                  icon: Icons.account_balance_wallet_outlined,
-                ),
+                builder: (context, state) => const BudgetsPage(),
               ),
             ],
           ),
