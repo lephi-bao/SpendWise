@@ -7,6 +7,7 @@ import '../../features/budgets/presentation/budgets_page.dart';
 import '../../features/overview/presentation/overview_page.dart';
 import '../../features/statistics/presentation/statistics_page.dart';
 import '../../features/categories/presentation/categories_page.dart';
+import '../../features/exchange_rate/presentation/exchange_rate_page.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -15,6 +16,7 @@ class AppRoutes {
   static const String budgets = '/budgets';
   static const String statistics = '/statistics';
   static const String categories = '/categories';
+  static const String exchangeRate = '/exchange-rate';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -63,6 +65,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.categories,
         builder: (context, state) => const CategoriesPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.exchangeRate,
+        builder: (context, state) => const ExchangeRatePage(),
       ),
     ],
   );

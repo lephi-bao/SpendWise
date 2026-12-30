@@ -23,6 +23,11 @@ class OverviewPage extends ConsumerWidget {
         title: const Text('Tổng quan'),
         actions: [
           IconButton(
+            tooltip: 'Tỷ giá ngoại tệ',
+            icon: const Icon(Icons.currency_exchange_outlined),
+            onPressed: () => context.push(AppRoutes.exchangeRate),
+          ),
+          IconButton(
             tooltip: 'Quản lý danh mục',
             icon: const Icon(Icons.category_outlined),
             onPressed: () => context.push(AppRoutes.categories),
