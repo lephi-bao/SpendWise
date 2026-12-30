@@ -1,0 +1,68 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../auth/presentation/auth_providers.dart';
+import '../data/firestore_sync_service.dart';
+
+final firestoreSyncServiceProvider = Provider<FirestoreSyncService>((ref) {
+  return FirestoreSyncService();
+});
+
+class SyncState {
+  const SyncState({
+    this.isSyncing = false,
+    this.lastSyncedAt,
+    this.lastResult,
+    this.errorMessage,
+  });
+
+  final bool isSyncing;
+  final DateTime? lastSyncedAt;
+  final SyncResult? lastResult;
+  final String? errorMessage;
+
+  SyncState copyWith({
+    bool? isSyncing,
+    DateTime? lastSyncedAt,
+    SyncResult? lastResult,
+    String? errorMessage,
+    bool clearError = false,
+  }) {
+    return SyncState(
+      isSyncing: isSyncing ?? this.isSyncing,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      lastResult: lastResult ?? this.lastResult,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
+}
+
+class SyncController extends Notifier<SyncState> {
+  @override
+  SyncState build() => const SyncState();
+
+  Future<void> syncNow() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null || state.isSyncing) return;
+
+    state = state.copyWith(isSyncing: true, clearError: true);
+    try {
+      final result = await ref
+          .read(firestoreSyncServiceProvider)
+          .syncAll(user.uid);
+      state = state.copyWith(
+        isSyncing: false,
+        lastSyncedAt: result.syncedAt,
+        lastResult: result,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isSyncing: false,
+        errorMessage: 'Đồng bộ thất bại: $e',
+      );
+    }
+  }
+}
+
+final syncControllerProvider = NotifierProvider<SyncController, SyncState>(
+  SyncController.new,
+);

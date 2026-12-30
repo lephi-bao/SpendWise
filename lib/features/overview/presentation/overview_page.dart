@@ -42,6 +42,11 @@ class OverviewPage extends ConsumerWidget {
             onPressed: () =>
                 ref.read(themeModeProvider.notifier).toggle(isDark),
           ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Cài đặt',
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(

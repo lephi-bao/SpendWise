@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/foundation.dart';
 
 class DatabaseHelper {
   DatabaseHelper._internal();
@@ -12,6 +13,10 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null && _database!.isOpen) return _database!;
+    if (kIsWeb) {
+      _database = await openAppDatabase(_dbName);
+      return _database!;
+    }
     final dbPath = await getDatabasesPath();
     final path = p.join(dbPath, _dbName);
     _database = await openAppDatabase(path);
