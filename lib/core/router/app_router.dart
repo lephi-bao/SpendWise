@@ -6,6 +6,7 @@ import '../../features/transactions/presentation/transactions_page.dart';
 import '../../features/budgets/presentation/budgets_page.dart';
 import '../../features/overview/presentation/overview_page.dart';
 import '../../features/statistics/presentation/statistics_page.dart';
+import '../../features/categories/presentation/categories_page.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -13,6 +14,7 @@ class AppRoutes {
   static const String transactions = '/transactions';
   static const String budgets = '/budgets';
   static const String statistics = '/statistics';
+  static const String categories = '/categories';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -57,6 +59,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.categories,
+        builder: (context, state) => const CategoriesPage(),
       ),
     ],
   );

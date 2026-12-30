@@ -9,6 +9,7 @@ import '../../../core/utils/format_utils.dart';
 import '../../budgets/presentation/budget_providers.dart';
 import 'statistics_providers.dart';
 
+// Hiển thị bộ chọn tháng MM-YYYY, 3 thẻ tóm tắt (Thu / Chi / Chênh lệch), nút chuyển xem Chi tiêu / Thu nhập, biểu đồ Donut và danh sách chi tiết từng danh mục
 class StatisticsPage extends ConsumerStatefulWidget {
   const StatisticsPage({super.key});
 
@@ -23,6 +24,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
   Widget build(BuildContext context) {
     final selectedMonth = ref.watch(selectedMonthProvider);
     final statsAsync = ref.watch(monthlyStatsProvider);
+    final barChartAsync = ref.watch(monthlyBarChartProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -277,6 +279,17 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
                         );
                       }),
                     ],
+                    const SizedBox(height: 20),
+                    barChartAsync.when(
+                      loading: () => const Card(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      ),
+                      error: (_, _) => const SizedBox.shrink(),
+                      data: (points) => _MonthlyBarChartCard(points: points),
+                    ),
                   ],
                 );
               },
@@ -359,4 +372,216 @@ class _DonutChartPainter extends CustomPainter {
       oldDelegate.stats != stats;
 }
 
-// Hiển thị bộ chọn tháng MM-YYYY, 3 thẻ tóm tắt (Thu / Chi / Chênh lệch), nút chuyển xem Chi tiêu / Thu nhập, biểu đồ Donut và danh sách chi tiết từng danh mục
+class _MonthlyBarChartCard extends StatelessWidget {
+  const _MonthlyBarChartCard({required this.points});
+
+  final List<MonthlyBarPoint> points;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxValue = points.fold<double>(
+      0,
+      (max, p) => math.max(max, math.max(p.income, p.expense)),
+    );
+    final hasData = maxValue > 0;
+    final incomeColor = Colors.green;
+    final expenseColor = Theme.of(context).colorScheme.error;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Thu chi 6 tháng gần đây',
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                _LegendDot(color: incomeColor, label: 'Thu nhập'),
+                const SizedBox(width: 16),
+                _LegendDot(color: expenseColor, label: 'Chi tiêu'),
+                const Spacer(),
+                if (hasData)
+                  Text(
+                    'Đỉnh: ${FormatUtils.formatCurrency(maxValue)}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (!hasData)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    'Chưa có dữ liệu thu chi trong 6 tháng qua',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              )
+            else ...[
+              SizedBox(
+                height: 180,
+                width: double.infinity,
+                child: CustomPaint(
+                  painter: _BarChartPainter(
+                    points: points,
+                    maxValue: maxValue,
+                    incomeColor: incomeColor,
+                    expenseColor: expenseColor,
+                    gridColor: Theme.of(context).colorScheme.outlineVariant
+                        .withValues(alpha: 0.6),
+                    highlightColor: Theme.of(context).colorScheme.primary
+                        .withValues(alpha: 0.08),
+                    labelStyle:
+                        Theme.of(context).textTheme.bodySmall ??
+                        const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+class _BarChartPainter extends CustomPainter {
+  _BarChartPainter({
+    required this.points,
+    required this.maxValue,
+    required this.incomeColor,
+    required this.expenseColor,
+    required this.gridColor,
+    required this.highlightColor,
+    required this.labelStyle,
+  });
+
+  final List<MonthlyBarPoint> points;
+  final double maxValue;
+  final Color incomeColor;
+  final Color expenseColor;
+  final Color gridColor;
+  final Color highlightColor;
+  final TextStyle labelStyle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.isEmpty || maxValue <= 0) return;
+
+    const bottomPadding = 26.0;
+    const topPadding = 8.0;
+    final chartHeight = size.height - bottomPadding - topPadding;
+    final baselineY = topPadding + chartHeight;
+    final groupWidth = size.width / points.length;
+
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1;
+
+    // Vẽ đường lưới ngang (0%, 50%, 100%)
+    for (final factor in const [0.0, 0.5, 1.0]) {
+      final y = baselineY - chartHeight * factor;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    final barWidth = math.min(14.0, (groupWidth - 16) / 2).clamp(6.0, 14.0);
+    const barGap = 4.0;
+
+    for (var i = 0; i < points.length; i++) {
+      final p = points[i];
+      final groupLeft = i * groupWidth;
+      final groupCenterX = groupLeft + groupWidth / 2;
+
+      if (p.isSelected) {
+        final highlightRect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(groupLeft + 4, 0, groupWidth - 8, size.height),
+          const Radius.circular(8),
+        );
+        canvas.drawRRect(highlightRect, Paint()..color = highlightColor);
+      }
+
+      // Cột Thu nhập
+      final incomeHeight = (p.income / maxValue) * chartHeight;
+      if (incomeHeight > 0) {
+        final rect = RRect.fromRectAndCorners(
+          Rect.fromLTWH(
+            groupCenterX - barGap / 2 - barWidth,
+            baselineY - incomeHeight,
+            barWidth,
+            incomeHeight,
+          ),
+          topLeft: const Radius.circular(4),
+          topRight: const Radius.circular(4),
+        );
+        canvas.drawRRect(rect, Paint()..color = incomeColor);
+      }
+
+      // Cột Chi tiêu
+      final expenseHeight = (p.expense / maxValue) * chartHeight;
+      if (expenseHeight > 0) {
+        final rect = RRect.fromRectAndCorners(
+          Rect.fromLTWH(
+            groupCenterX + barGap / 2,
+            baselineY - expenseHeight,
+            barWidth,
+            expenseHeight,
+          ),
+          topLeft: const Radius.circular(4),
+          topRight: const Radius.circular(4),
+        );
+        canvas.drawRRect(rect, Paint()..color = expenseColor);
+      }
+
+      // Nhãn tháng
+      final tp = TextPainter(
+        text: TextSpan(
+          text: p.label,
+          style: p.isSelected
+              ? labelStyle.copyWith(fontWeight: FontWeight.bold)
+              : labelStyle,
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(groupCenterX - tp.width / 2, baselineY + 6));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BarChartPainter oldDelegate) =>
+      oldDelegate.points != points ||
+      oldDelegate.maxValue != maxValue ||
+      oldDelegate.incomeColor != incomeColor ||
+      oldDelegate.expenseColor != expenseColor ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.highlightColor != highlightColor ||
+      oldDelegate.labelStyle != labelStyle;
+}

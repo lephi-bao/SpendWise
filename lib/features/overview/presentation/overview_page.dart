@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/format_utils.dart';
@@ -20,6 +22,11 @@ class OverviewPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Tổng quan'),
         actions: [
+          IconButton(
+            tooltip: 'Quản lý danh mục',
+            icon: const Icon(Icons.category_outlined),
+            onPressed: () => context.push(AppRoutes.categories),
+          ),
           IconButton(
             tooltip: isDark
                 ? 'Chuyển sang giao diện sáng'
