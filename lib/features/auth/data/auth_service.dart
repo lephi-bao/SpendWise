@@ -1,5 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../core/notifications/notification_service.dart';
 
 class AuthService {
   AuthService({FirebaseAuth? auth, GoogleSignIn? googleSignIn})
@@ -56,6 +59,9 @@ class AuthService {
   /// Đăng xuất cả Firebase và phiên Google (an toàn sau khi restart app)
   Future<void> signOut() async {
     await _auth.signOut();
+    if (!kIsWeb) {
+      await NotificationService.instance.cancelAll();
+    }
     try {
       await _ensureGoogleInitialized();
       await _googleSignIn.signOut();

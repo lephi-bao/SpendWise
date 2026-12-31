@@ -107,7 +107,7 @@ class TransactionsPage extends ConsumerWidget {
               return Card(
                 child: ListTile(
                   leading: Hero(
-                    tag: 'tx-icon-${tx.id}',
+                    tag: 'tx_icon_${tx.id}',
                     child: CircleAvatar(
                       backgroundColor: color.withValues(alpha: 0.15),
                       child: Icon(
