@@ -122,9 +122,17 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
                 loading: () => const LinearProgressIndicator(),
                 error: (e, _) => Text('Lỗi tải danh mục: $e'),
                 data: (categories) {
+                  final hasSelected =
+                      _selectedCategoryId == null ||
+                      categories.any((c) => c.id == _selectedCategoryId);
+                  final showDeletedFallback = _isEditing && !hasSelected;
+                  final effectiveValue = (hasSelected || showDeletedFallback)
+                      ? _selectedCategoryId
+                      : null;
+
                   return DropdownButtonFormField<String?>(
-                    key: ValueKey(_selectedCategoryId),
-                    initialValue: _selectedCategoryId,
+                    key: ValueKey(effectiveValue),
+                    initialValue: effectiveValue,
                     decoration: const InputDecoration(
                       labelText: 'Phạm vi áp dụng',
                       prefixIcon: Icon(Icons.pie_chart_outline),
@@ -134,6 +142,11 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
                         value: null,
                         child: Text('Tổng chi tiêu cả tháng'),
                       ),
+                      if (showDeletedFallback)
+                        DropdownMenuItem<String?>(
+                          value: _selectedCategoryId,
+                          child: const Text('Danh mục đã xóa'),
+                        ),
                       ...categories.map(
                         (c) => DropdownMenuItem<String?>(
                           value: c.id,

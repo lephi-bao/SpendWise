@@ -8,6 +8,7 @@ import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/format_utils.dart';
 import '../../budgets/presentation/budget_providers.dart';
 import 'statistics_providers.dart';
+import '../../transactions/presentation/transaction_providers.dart';
 
 // Hiển thị bộ chọn tháng MM-YYYY, 3 thẻ tóm tắt (Thu / Chi / Chênh lệch), nút chuyển xem Chi tiêu / Thu nhập, biểu đồ Donut và danh sách chi tiết từng danh mục
 class StatisticsPage extends ConsumerStatefulWidget {
@@ -287,7 +288,26 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
                           child: Center(child: CircularProgressIndicator()),
                         ),
                       ),
-                      error: (_, _) => const SizedBox.shrink(),
+                      error: (e, _) => Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Lỗi tải biểu đồ 6 tháng: $e',
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              FilledButton(
+                                onPressed: () =>
+                                    ref.invalidate(transactionsListProvider),
+                                child: const Text('Thử lại'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       data: (points) => _MonthlyBarChartCard(points: points),
                     ),
                   ],

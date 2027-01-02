@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../utils/app_date_utils.dart';
+
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
@@ -107,8 +109,9 @@ class NotificationService {
     final title = threshold == 100
         ? 'Đã vượt 100% ngân sách!'
         : 'Cảnh báo: Đã dùng hơn 80% ngân sách';
+    final displayMonth = AppDateUtils.formatMonthKey(month);
     final body =
-        '$budgetName tháng $month đã chi ${(ratio * 100).toStringAsFixed(0)}% hạn mức.';
+        '$budgetName tháng $displayMonth đã chi ${(ratio * 100).toStringAsFixed(0)}% hạn mức.';
 
     await _plugin.show(
       id: key.hashCode & 0x7fffffff,

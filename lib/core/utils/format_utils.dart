@@ -42,6 +42,18 @@ class FormatUtils {
         return Icons.savings;
       case 'attach_money':
         return Icons.attach_money;
+      case 'home':
+        return Icons.home;
+      case 'medical_services':
+        return Icons.medical_services;
+      case 'school':
+        return Icons.school;
+      case 'bolt':
+        return Icons.bolt;
+      case 'card_giftcard':
+        return Icons.card_giftcard;
+      case 'trending_up':
+        return Icons.trending_up;
       default:
         return Icons.category;
     }
