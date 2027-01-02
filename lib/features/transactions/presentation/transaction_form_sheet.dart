@@ -6,6 +6,8 @@ import '../../../core/utils/format_utils.dart';
 import '../../categories/presentation/category_providers.dart';
 import '../domain/transaction_model.dart';
 import 'transaction_providers.dart';
+import '../../../core/utils/app_date_utils.dart';
+import '../../budgets/presentation/budget_providers.dart';
 
 Future<bool?> showTransactionFormSheet(
   BuildContext context, {
@@ -91,6 +93,8 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       final amount = double.parse(rawAmount);
       final userId = ref.read(currentUserIdProvider);
       final repo = await ref.read(transactionRepositoryProvider.future);
+      // <-- Thêm dòng 1:
+      final budgetRepo = await ref.read(budgetRepositoryProvider.future);
 
       if (_isEditing) {
         final old = widget.initialTransaction!;
@@ -120,6 +124,17 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       }
 
       ref.invalidate(transactionsListProvider);
+
+      // <-- Thêm đoạn 2:
+      if (_selectedType == 'expense') {
+        await checkBudgetAlerts(
+          budgetRepo: budgetRepo,
+          userId: _isEditing ? widget.initialTransaction!.userId : userId,
+          monthKey: AppDateUtils.toMonthKey(_selectedDate),
+          categoryId: _selectedCategoryId,
+        );
+      }
+
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {

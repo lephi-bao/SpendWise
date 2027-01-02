@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/transactions/presentation/transactions_page.dart';
+import '../../features/auth/presentation/auth_providers.dart';
+import '../../features/auth/presentation/login_screen.dart';
 import '../../features/budgets/presentation/budgets_page.dart';
-import '../../features/overview/presentation/overview_page.dart';
-import '../../features/statistics/presentation/statistics_page.dart';
 import '../../features/categories/presentation/categories_page.dart';
+import '../../features/exchange_rate/presentation/exchange_rate_page.dart';
+import '../../features/overview/presentation/overview_page.dart';
+import '../../features/settings/presentation/settings_page.dart';
+import '../../features/statistics/presentation/statistics_page.dart';
+import '../../features/transactions/presentation/transactions_page.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -15,11 +19,33 @@ class AppRoutes {
   static const String budgets = '/budgets';
   static const String statistics = '/statistics';
   static const String categories = '/categories';
+  static const String exchangeRate = '/exchange-rate';
+  static const String login = '/login';
+  static const String settings = '/settings';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final refreshNotifier = _AuthRefreshNotifier();
+  ref.listen(authStateProvider, (_, _) => refreshNotifier.notify());
+
+  final router = GoRouter(
     initialLocation: AppRoutes.overview,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final authState = ref.read(authStateProvider);
+      if (authState.isLoading) return null;
+
+      final isLoggedIn = authState.value != null;
+      final isOnLogin = state.matchedLocation == AppRoutes.login;
+
+      if (!isLoggedIn && !isOnLogin) {
+        return AppRoutes.login;
+      }
+      if (isLoggedIn && isOnLogin) {
+        return AppRoutes.overview;
+      }
+      return null;
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -64,9 +90,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.categories,
         builder: (context, state) => const CategoriesPage(),
       ),
+      GoRoute(
+        path: AppRoutes.exchangeRate,
+        builder: (context, state) => const ExchangeRatePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const SettingsPage(),
+      ),
     ],
   );
+
+  ref.onDispose(() {
+    refreshNotifier.dispose();
+    router.dispose();
+  });
+
+  return router;
 });
+
+class _AuthRefreshNotifier extends ChangeNotifier {
+  void notify() => notifyListeners();
+}
 
 class _MainShellScaffold extends StatelessWidget {
   const _MainShellScaffold({required this.navigationShell});

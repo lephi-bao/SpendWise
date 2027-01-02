@@ -234,4 +234,12 @@ void main() {
       expect(updatedExact, 1);
     },
   );
+
+  test('hasAnyCategory trả về true kể cả khi danh mục đã xóa mềm', () async {
+    expect(await helper.hasAnyCategory(db, userId), false);
+
+    await seedCategory(id: 'cat_soft_del', isDeleted: 1, isSynced: 1);
+
+    expect(await helper.hasAnyCategory(db, userId), true);
+  });
 }

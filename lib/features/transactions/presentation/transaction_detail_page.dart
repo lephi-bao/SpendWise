@@ -84,13 +84,13 @@ class TransactionDetailPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Hero(
-                  tag: 'tx-icon-${tx.id}',
+                  tag: 'tx_icon_${tx.id}',
                   child: CircleAvatar(
-                    radius: 36,
+                    radius: 28,
                     backgroundColor: color.withValues(alpha: 0.15),
                     child: Icon(
                       FormatUtils.parseIcon(item.categoryIcon),
-                      size: 36,
+                      size: 28,
                       color: color,
                     ),
                   ),
