@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/database/database_helper.dart';
+import '../../categories/data/category_repository.dart';
 
 class SyncResult {
   const SyncResult({
@@ -78,6 +79,21 @@ class FirestoreSyncService {
         budgets: remoteBudgets,
       );
 
+      // 4. Quy tắc 5: Chỉ seed danh mục mẫu khi server và SQLite đều trống hoàn toàn.
+      final isServerEmpty =
+          lastSyncMillis == 0 &&
+          remoteCategories.isEmpty &&
+          remoteTransactions.isEmpty &&
+          remoteBudgets.isEmpty;
+      if (isServerEmpty && !await _dbHelper.hasAnyCategory(db, userId)) {
+        await CategoryRepository(db).seedDefaultsIfEmpty(userId);
+        pushedCount += await _pushTable(
+          db: db,
+          userId: userId,
+          table: 'categories',
+        );
+      }
+
       // Cập nhật mốc lastSync theo updated_at lớn nhất từ server trả về
       // (tránh lệch đồng hồ giữa các thiết bị).
       var maxUpdatedAt = lastSyncMillis;
@@ -152,10 +168,9 @@ class FirestoreSyncService {
     required String table,
     required int since,
   }) async {
-    final snapshot = await _collection(
-      userId,
-      table,
-    ).where('updated_at', isGreaterThan: since).get();
+    final snapshot = await _collection(userId, table)
+        .where('updated_at', isGreaterThan: since)
+        .get(const GetOptions(source: Source.server));
 
     return snapshot.docs.map((doc) {
       final data = Map<String, dynamic>.from(

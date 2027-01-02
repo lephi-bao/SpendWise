@@ -17,7 +17,6 @@ final activeCategoriesProvider = FutureProvider<List<CategoryModel>>((
 ) async {
   final userId = ref.watch(currentUserIdProvider);
   final repo = await ref.watch(categoryRepositoryProvider.future);
-  await repo.seedDefaultsIfEmpty(userId);
   return repo.getActiveCategories(userId);
 });
 
