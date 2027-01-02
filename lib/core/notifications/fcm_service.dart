@@ -20,8 +20,12 @@ class FcmService {
 
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-    // Xin quyền thông báo (bắt buộc trên Android 13+)
-    await _messaging.requestPermission(alert: true, badge: true, sound: true);
+    // Lắng nghe thông báo khi app đang mở (foreground)
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      debugPrint(
+        'FCM foreground: ${message.notification?.title} - ${message.notification?.body}',
+      );
+    });
 
     // Đăng ký lắng nghe onRegistered trước khi gọi register()
     _messaging.onRegistered
@@ -31,13 +35,11 @@ class FcmService {
         .onError((Object err) {
           debugPrint('FCM register error: $err');
         });
-    await _messaging.register();
 
-    // Nhận thông báo khi app đang mở (foreground)
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      debugPrint(
-        'FCM foreground: ${message.notification?.title} - ${message.notification?.body}',
-      );
-    });
+    try {
+      await _messaging.register();
+    } catch (e) {
+      debugPrint('FCM register skipped (có thể đang offline): $e');
+    }
   }
 }
