@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/format_utils.dart';
@@ -15,7 +16,9 @@ class OverviewPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final transactionsAsync = ref.watch(transactionsListProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final swColors = context.swColors;
+    final isDark = theme.brightness == Brightness.dark;
     final now = DateTime.now();
 
     return Scaffold(
@@ -94,53 +97,79 @@ class OverviewPage extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
             children: [
-              Card(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Số dư tháng ${AppDateUtils.toDisplayMonth(now)}',
-                        style: Theme.of(context).textTheme.bodyMedium,
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: swColors.heroSurface,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Số dư tháng ${AppDateUtils.toDisplayMonth(now)}',
+                      style: TextStyle(
+                        color: swColors.heroMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
-                      const SizedBox(height: 6),
-                      Text(
+                    ),
+                    const SizedBox(height: 6),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
                         FormatUtils.formatCurrency(balance),
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          color: swColors.heroOnSurface,
+                        ),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _SummaryMini(
-                              label: 'Thu nhập',
-                              amount: monthIncome,
-                              color: Colors.green,
-                              icon: Icons.arrow_upward,
-                            ),
+                    ),
+                    const SizedBox(height: 18),
+                    Divider(color: swColors.heroDivider, height: 1),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SummaryMini(
+                            label: 'Thu nhập',
+                            amount: monthIncome,
+                            iconColor: swColors.incomeOnHero,
+                            iconBg: swColors.incomeOnHeroBg,
+                            labelColor: swColors.heroMuted,
+                            amountColor: swColors.heroOnSurface,
+                            icon: Icons.arrow_downward,
                           ),
-                          Expanded(
-                            child: _SummaryMini(
-                              label: 'Chi tiêu',
-                              amount: monthExpense,
-                              color: Theme.of(context).colorScheme.error,
-                              icon: Icons.arrow_downward,
-                            ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          width: 1,
+                          height: 34,
+                          color: swColors.heroDivider,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _SummaryMini(
+                            label: 'Chi tiêu',
+                            amount: monthExpense,
+                            iconColor: swColors.expenseOnHero,
+                            iconBg: swColors.expenseOnHeroBg,
+                            labelColor: swColors.heroMuted,
+                            amountColor: swColors.heroOnSurface,
+                            icon: Icons.arrow_upward,
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
               Text(
                 'Giao dịch gần đây',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               if (recent.isEmpty)
@@ -158,25 +187,38 @@ class OverviewPage extends ConsumerWidget {
                   final tx = item.transaction;
                   final isExpense = tx.type == 'expense';
                   final color = FormatUtils.parseColor(item.categoryColorHex);
+                  final tone = AppColors.categoryToneFor(color, isDark: isDark);
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: color.withValues(alpha: 0.15),
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: tone.background,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
                         child: Icon(
                           FormatUtils.parseIcon(item.categoryIcon),
-                          color: color,
+                          color: tone.foreground,
+                          size: 20,
                         ),
                       ),
-                      title: Text(item.categoryName),
-                      subtitle: Text(FormatUtils.formatDate(tx.occurredAt)),
+                      title: Text(
+                        item.categoryName,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      subtitle: Text(
+                        FormatUtils.formatDate(tx.occurredAt),
+                        style: theme.textTheme.bodySmall,
+                      ),
                       trailing: Text(
                         '${isExpense ? '-' : '+'}${FormatUtils.formatCurrency(tx.amount)}',
-                        style: TextStyle(
+                        style: theme.textTheme.titleSmall?.copyWith(
                           color: isExpense
-                              ? Theme.of(context).colorScheme.error
-                              : Colors.green,
-                          fontWeight: FontWeight.bold,
+                              ? theme.colorScheme.error
+                              : swColors.income,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -194,30 +236,49 @@ class _SummaryMini extends StatelessWidget {
   const _SummaryMini({
     required this.label,
     required this.amount,
-    required this.color,
+    required this.iconColor,
+    required this.iconBg,
+    required this.labelColor,
+    required this.amountColor,
     required this.icon,
   });
 
   final String label;
   final double amount;
-  final Color color;
+  final Color iconColor;
+  final Color iconBg;
+  final Color labelColor;
+  final Color amountColor;
   final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 6),
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+          child: Icon(icon, size: 15, color: iconColor),
+        ),
+        const SizedBox(width: 9),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
-              Text(
-                FormatUtils.formatCurrency(amount),
-                style: TextStyle(color: color, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
+              Text(label, style: TextStyle(color: labelColor, fontSize: 11)),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  FormatUtils.formatCurrency(amount),
+                  style: TextStyle(
+                    color: amountColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),

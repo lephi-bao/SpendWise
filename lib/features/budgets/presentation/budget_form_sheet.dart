@@ -74,6 +74,12 @@ class _BudgetFormSheetState extends ConsumerState<_BudgetFormSheet> {
       );
 
       ref.invalidate(budgetProgressProvider);
+      await checkBudgetAlerts(
+        budgetRepo: repo,
+        userId: userId,
+        monthKey: monthKey,
+        categoryId: _selectedCategoryId,
+      );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {

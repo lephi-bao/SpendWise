@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/presentation/auth_providers.dart';
+import '../../budgets/presentation/budget_providers.dart';
+import '../../categories/presentation/category_providers.dart';
+import '../../transactions/presentation/transaction_providers.dart';
 import '../data/firestore_sync_service.dart';
 
 final firestoreSyncServiceProvider = Provider<FirestoreSyncService>((ref) {
@@ -49,6 +52,11 @@ class SyncController extends Notifier<SyncState> {
       final result = await ref
           .read(firestoreSyncServiceProvider)
           .syncAll(user.uid);
+      if (result.pulledCount > 0 || result.pushedCount > 0) {
+        ref.invalidate(activeCategoriesProvider);
+        ref.invalidate(transactionsListProvider);
+        ref.invalidate(budgetProgressProvider);
+      }
       state = state.copyWith(
         isSyncing: false,
         lastSyncedAt: result.syncedAt,
