@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../sync/presentation/sync_providers.dart';
 import 'auth_providers.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -49,11 +48,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           password: _passwordController.text,
         );
       }
-      await ref.read(syncControllerProvider.notifier).syncNow();
     } on FirebaseAuthException catch (e) {
-      setState(() => _errorMessage = _mapAuthError(e.code));
+      if (mounted) setState(() => _errorMessage = _mapAuthError(e.code));
     } catch (e) {
-      setState(() => _errorMessage = 'Đã xảy ra lỗi: $e');
+      if (mounted) setState(() => _errorMessage = 'Đã xảy ra lỗi: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -67,13 +65,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     try {
       await ref.read(authServiceProvider).signInWithGoogle();
-      await ref.read(syncControllerProvider.notifier).syncNow();
     } on FirebaseAuthException catch (e) {
-      setState(() => _errorMessage = _mapAuthError(e.code));
+      if (mounted) {
+        setState(() => _errorMessage = _mapAuthError(e.code));
+      }
     } catch (e) {
-      setState(() => _errorMessage = 'Đăng nhập Google thất bại: $e');
+      if (mounted) {
+        setState(() => _errorMessage = 'Đăng nhập Google thất bại: $e');
+      }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
